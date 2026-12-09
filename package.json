@@ -4,14 +4,15 @@
   "private": true,
   "scripts": {
     "lint": "eslint . --max-warnings 0",
-    "test": "jest",
-    "build": "webpack --mode production --entry ./src/sum.js --output-path dist"
+    "test": "jest --runInBand",
+    "build": "webpack --mode production --entry ./src/sum.js --output-path dist --devtool source-map"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "eslint": "^10.16.0",
     "globals": "^17.15.0",
     "jest": "^30.5.2",
+    "jest-junit": "^17.0.0",
     "prettier": "^3.10.2",
     "webpack": "^5.113.0",
     "webpack-cli": "^7.3.3"
