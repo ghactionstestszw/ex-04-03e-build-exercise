@@ -1,0 +1,33 @@
+name: With Cache (Cross-OS)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      # The cache version includes the path string: use the same relative path on every OS.
+      - name: Cache npm dependencies (cross-OS)
+        uses: actions/cache@v6
+        with:
+          path: .npm-cache
+          key: npm-${{ hashFiles('**/package-lock.json') }}
+          restore-keys: |
+            npm-
+          enableCrossOsArchive: true
+
+      - run: npm ci --cache .npm-cache
+      - run: npm run build
