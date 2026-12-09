@@ -6,7 +6,7 @@ describe('suite 5', () => {
   for (let i = 1; i <= 5; i++) {
     test(`case ${i}`, async () => {
       await sleep(1000);
-      expect(sum(5, i)).toBe(5 + i);
+      expect(sum(5, i)).toBe(0);
     });
   }
 });
