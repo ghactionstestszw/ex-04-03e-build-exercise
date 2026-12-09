@@ -44,11 +44,35 @@ jobs:
         background: true
         run: node -e "require('http').createServer((q, s) => s.end('ok')).listen(3000, () => console.log('listening'))"
 
+      - name: a
+        id: a
+        background: true
+        run: sleep 5 && exit 1
+
+      - name: b
+        id: b
+        background: true
+        run: |
+          sleep 2
+          echo "value=42" >> "$GITHUB_OUTPUT"
+
+      - name: Before wait
+        run: echo "b.value before wait='$VALUE'"
+        env:
+          VALUE: ${{ steps.b.outputs.value }}
+
       - name: Smoke test
         run: |
           body=$(curl --retry 20 --retry-connrefused --retry-delay 1 -sf http://localhost:3000/)
           echo "Response: $body"
           test "$body" = "ok"
+
+      - wait: [a, b]
+
+      - name: After wait
+        run: echo "b.value after wait='$VALUE'"
+        env:
+          VALUE: ${{ steps.b.outputs.value }}
 
       - name: Stop server
         cancel: server
