@@ -4,4 +4,3 @@ function sum(a, b) {
 }
 
 module.exports = { sum };
-const unused = 1;
