@@ -1,0 +1,10 @@
+name: Parallel in composite
+description: Should fail to load
+runs:
+  using: composite
+  steps:
+    - parallel:
+        - run: echo one
+          shell: bash
+        - run: echo two
+          shell: bash

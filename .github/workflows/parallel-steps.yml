@@ -47,6 +47,7 @@ jobs:
       - name: a
         id: a
         background: true
+        continue-on-error: true
         run: sleep 5 && exit 1
 
       - name: b
@@ -76,3 +77,52 @@ jobs:
 
       - name: Stop server
         cancel: server
+
+  limits:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: sleep 1
+        background: true
+        run: sleep 10
+      - name: sleep 2
+        background: true
+        run: sleep 10
+      - name: sleep 3
+        background: true
+        run: sleep 10
+      - name: sleep 4
+        background: true
+        run: sleep 10
+      - name: sleep 5
+        background: true
+        run: sleep 10
+      - name: sleep 6
+        background: true
+        run: sleep 10
+      - name: sleep 7
+        background: true
+        run: sleep 10
+      - name: sleep 8
+        background: true
+        run: sleep 10
+      - name: sleep 9
+        background: true
+        run: sleep 10
+      - name: sleep 10
+        background: true
+        run: sleep 10
+      - name: sleep 11
+        background: true
+        run: sleep 10
+      - name: sleep 12
+        background: true
+        run: sleep 10
+      - wait-all:
+
+  composite:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/par
