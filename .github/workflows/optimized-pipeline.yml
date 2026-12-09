@@ -65,6 +65,7 @@ jobs:
       actions: read
       checks: write
     steps:
+      - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
           pattern: test-results-*

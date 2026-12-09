@@ -1,0 +1,54 @@
+name: Parallel steps
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+
+      - parallel:
+          - name: Lint
+            run: npm run lint
+          - name: Tests shard 1
+            run: npx jest --ci --runInBand --shard=1/3
+          - name: Tests shard 2
+            run: npx jest --ci --runInBand --shard=2/3
+          - name: Tests shard 3
+            run: npx jest --ci --runInBand --shard=3/3
+          - name: Build
+            run: npm run build
+
+      - name: After the parallel group
+        run: ls -l dist
+
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Start server
+        id: server
+        background: true
+        run: node -e "require('http').createServer((q, s) => s.end('ok')).listen(3000, () => console.log('listening'))"
+
+      - name: Smoke test
+        run: |
+          body=$(curl --retry 20 --retry-connrefused --retry-delay 1 -sf http://localhost:3000/)
+          echo "Response: $body"
+          test "$body" = "ok"
+
+      - name: Stop server
+        cancel: server
